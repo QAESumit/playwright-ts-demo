@@ -1,9 +1,15 @@
 import { test as base, expect } from '@playwright/test';
+import { LoginPage } from '../pages/LoginPage';
 
 interface FrameworkFixtures {
-  // Add custom fixtures here as needed
+  loginPage: LoginPage;
 }
 
-export const test = base.extend<FrameworkFixtures>({});
+export const test = base.extend<FrameworkFixtures>({
+  loginPage: async ({ page }, use) => {
+    const loginPage = new LoginPage(page);
+    await use(loginPage);
+  },
+});
 
 export { expect } from '@playwright/test';
