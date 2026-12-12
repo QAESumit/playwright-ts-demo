@@ -8,8 +8,16 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'https://example.com',
-    trace: 'on-first-retry',
+    baseURL: 'https://opensource-demo.orangehrmlive.com',
+    channel: 'chrome',
+    headless: false,
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+    trace: 'retain-on-failure',
+  },
+  timeout: 45000,
+  expect: {
+    timeout: 10000,
   },
   projects: [
     {
