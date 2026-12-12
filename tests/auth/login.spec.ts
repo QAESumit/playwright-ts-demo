@@ -1,6 +1,8 @@
 import { test, expect } from '../../fixtures/testFixtures';
 import credentials from '../../test-data/credentials.json';
 
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.describe('OrangeHRM Login', () => {
   test.beforeEach(async ({ loginPage }) => {
     await loginPage.gotoLogin();
