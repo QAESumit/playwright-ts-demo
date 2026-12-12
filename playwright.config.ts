@@ -6,7 +6,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: 1,
-  reporter: [['html', { open: 'always' }]],
+  reporter: [['html', { open: 'never' }]],
   use: {
     baseURL: 'https://opensource-demo.orangehrmlive.com',
     channel: 'chrome',
@@ -21,11 +21,17 @@ export default defineConfig({
   },
   projects: [
     {
+      name: 'setup',
+      testMatch: '**/*.setup.ts',
+    },
+    {
       name: 'chromium',
       use: { 
         ...devices['Desktop Chrome'],
         channel: 'chrome',
+        storageState: '.auth/user.json',
       },
+      dependencies: ['setup'],
     },
   ],
 });
