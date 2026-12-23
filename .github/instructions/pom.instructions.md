@@ -1,3 +1,7 @@
+---
+applyTo: "**"
+---
+
 # AI Engineering Guardrails (Andrej Karpathy Principles)
 
 ## 1. Think Before Coding
@@ -34,7 +38,8 @@
 **Application Under Test:** OrangeHRM Open Source Demo  
 **URL:** https://opensource-demo.orangehrmlive.com  
 **Default Credentials:** `Admin` / `admin123`  
-**Tech Stack:** Playwright Test + TypeScript + Page Object Model (POM) + Custom Fixtures
+**Tech Stack:** Playwright Test + TypeScript + Page Object Model (POM) + Custom Fixtures  
+**Auth Strategy:** Reusable `storageState` auth via `tests/auth.setup.ts`
 
 ---
 
@@ -50,15 +55,24 @@
 
 ---
 
-## Anti-Hallucination & Playwright Rules (Mandatory)
+## Playwright MCP Protocol & Resilient Locator Rules (Mandatory)
 
-1. **NEVER guess selectors.** Always inspect the live DOM via **Playwright MCP** first (`browser_snapshot` before clicking/typing to get exact `ref` IDs).
-2. **Locator priority** (highest → lowest):
-   - `getByRole()`
-   - `getByLabel()` / `getByPlaceholder()`
-   - `getByText()`
-   - Resilient CSS (label-anchored `.oxd-input-group`, `data-testid`, stable classes)
-3. **No `page.waitForTimeout()`** — use proper waiting strategies.
-4. **Wait for `.oxd-loading-spinner` to detach** before interacting with elements after navigation/actions.
-5. **All assertions (`expect()`) belong in `tests/*.spec.ts`**, not in Page Objects.
-6. **Keep `workers: 1`** in `playwright.config.ts` for sequential, observable runs.
+1. **Inspect Live First (MCP Protocol):**
+   - Never guess selectors. Call `browser_snapshot` before any `browser_click`, `browser_type`, or `browser_select_option` call to obtain exact accessibility `ref` IDs.
+   - Never pass raw CSS or XPath strings to MCP interaction tools.
+   - Re-run `browser_snapshot` after navigation, opening modals, or expanding custom Vue dropdowns (`.oxd-select-text`).
+2. **Strict Locator Priority** (highest → lowest):
+   1. `getByRole()` with accessible name (`button`, `link`, `textbox`, `combobox`, `row`, `option`)
+   2. `getByLabel()` / `getByPlaceholder()`
+   3. `getByText()` (for visible, unique text)
+   4. `getByTestId()` (if available)
+   5. Label-anchored containers for inputs lacking `for`/`id` links (e.g., `page.locator('.oxd-input-group', { hasText: 'Employee Id' }).locator('input')`)
+3. **Table & List Targeting:** Always scope table/list actions by unique row text using `getByRole('row', { name: '<text>' })`. Never target rows by index (`.nth()`, `:first-child`).
+4. **Custom Vue Dropdowns:** Use `selectVueDropdown(labelText, optionText)` for custom Vue `.oxd-select-text` dropdowns.
+5. **Forbidden Brittle Patterns:**
+   - No brittle class chains (e.g., `.oxd-input.oxd-input--active`), generated/hash classes, dynamic IDs, positional indexes, or deep XPaths.
+6. **Waiting & Assertions:**
+   - **No `page.waitForTimeout()`** — use proper waiting strategies.
+   - **Wait for `.oxd-loading-spinner` to detach** before interacting with elements after navigation/actions.
+   - **All assertions (`expect()`) belong in `tests/*.spec.ts`**, not in Page Objects.
+   - **Keep `workers: 1`** in `playwright.config.ts` for sequential, observable runs. Do not remove or override it.
