@@ -32,10 +32,10 @@ export class PimPage extends BasePage {
     if (!this.page.url().includes('/dashboard')) {
       await this.navigateTo('/web/index.php/dashboard/index');
     }
-    await this.pimMenuLink.waitFor({ state: 'visible', timeout: 15000 });
+    await this.pimMenuLink.waitFor({ state: 'visible' });
     await this.pimMenuLink.click();
     await this.waitForPageLoad();
-    await this.addEmployeeLink.waitFor({ state: 'visible', timeout: 15000 });
+    await this.addEmployeeLink.waitFor({ state: 'visible' });
     await this.addEmployeeLink.click();
     await this.waitForPageLoad();
   }

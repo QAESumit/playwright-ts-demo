@@ -16,19 +16,15 @@ export class BasePage {
   }
 
   async navigateTo(path = '/'): Promise<void> {
-    await this.page.goto(path);
+    await this.page.goto(path, { waitUntil: 'commit' });
     await this.waitForPageLoad();
   }
 
   async waitForPageLoad(): Promise<void> {
-    // Wait for loading spinner to detach
-    await this.loadingSpinner.waitFor({ state: 'detached', timeout: 15000 });
-  }
-
-  async waitForPageReady(): Promise<void> {
-    // Comprehensive wait: spinner + DOM ready
-    await this.waitForPageLoad();
-    await this.page.waitForLoadState('domcontentloaded');
+    const spinners = await this.loadingSpinner.all();
+    await Promise.all(
+      spinners.map((spinner) => spinner.waitFor({ state: 'detached' }))
+    );
   }
 
   async verifyToastMessage(expectedText: string): Promise<void> {
@@ -36,7 +32,7 @@ export class BasePage {
   }
 
   async getLoggedInUserName(): Promise<string> {
-    await this.userProfileDropdown.waitFor({ state: 'visible', timeout: 15000 });
+    await this.userProfileDropdown.waitFor({ state: 'visible' });
     const userText = await this.userNameDisplay.textContent();
     // Extract name from format like "John Doe" or "John Doe "
     return userText?.trim().replace('', '').trim() || '';
