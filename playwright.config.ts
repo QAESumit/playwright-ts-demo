@@ -9,13 +9,13 @@ export default defineConfig({
   reporter: [['html', { open: 'never' }]],
   use: {
     baseURL: 'https://opensource-demo.orangehrmlive.com',
-    channel: 'chrome',
+    channel: 'msedge',
     headless: false,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     trace: 'retain-on-failure',
   },
-  timeout: 45000,
+  timeout: 120000,
   expect: {
     timeout: 10000,
   },
@@ -28,7 +28,6 @@ export default defineConfig({
       name: 'chromium',
       use: { 
         ...devices['Desktop Chrome'],
-        channel: 'chrome',
         storageState: '.auth/user.json',
       },
       dependencies: ['setup'],

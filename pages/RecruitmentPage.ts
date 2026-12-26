@@ -23,11 +23,13 @@ export class RecruitmentPage extends BasePage {
   readonly resetButton: Locator;
   readonly searchButton: Locator;
   readonly vacanciesTable: Locator;
+  readonly recruitmentHeading: Locator;
+  readonly vacanciesHeading: Locator;
+  readonly editVacancyHeading: Locator;
   readonly vacancyRow: (vacancyName: string) => Locator;
   readonly deleteButton: (vacancyName: string) => Locator;
   readonly confirmDeleteButton: Locator;
   readonly cancelDeleteButton: Locator;
-  readonly recordsFoundText: Locator;
   readonly successToast: Locator;
 
   constructor(page: Page) {
@@ -35,65 +37,73 @@ export class RecruitmentPage extends BasePage {
     this.recruitmentMenuLink = page.getByRole('link', { name: 'Recruitment' });
     this.vacanciesTabLink = page.getByRole('link', { name: 'Vacancies' });
     this.addButton = page.getByRole('button', { name: /Add/ });
-    this.vacancyNameInput = page.getByRole('textbox').first();
-    this.jobTitleDropdown = page.locator('.oxd-select-text').first();
+    this.vacancyNameInput = page.locator('.oxd-input-group', { hasText: 'Vacancy Name' }).getByRole('textbox');
+    this.jobTitleDropdown = page.locator('.oxd-input-group', { hasText: 'Job Title' }).locator('.oxd-select-text');
     this.jobTitleOption = (title: string) => page.getByRole('option', { name: title });
     this.hiringManagerInput = page.getByRole('textbox', { name: 'Type for hints...' });
-    this.hiringManagerOption = (name: string) => page.getByRole('option', { name: name });
+    this.hiringManagerOption = (name: string) => page.getByRole('option', { name, exact: true });
     this.descriptionInput = page.getByRole('textbox', { name: 'Type description here' });
-    this.numberOfPositionsInput = page.getByRole('textbox').nth(2);
+    this.numberOfPositionsInput = page.locator('.oxd-input-group', { hasText: 'Number of Positions' }).getByRole('textbox');
     this.activeCheckbox = page.getByRole('checkbox', { name: 'Active' });
     this.publishCheckbox = page.getByRole('checkbox', { name: 'Publish in RSS Feed and Web Page' });
     this.saveButton = page.getByRole('button', { name: 'Save' });
     this.cancelButton = page.getByRole('button', { name: 'Cancel' });
-    this.searchJobTitleDropdown = page.locator('.oxd-select-text').first();
-    this.searchVacancyDropdown = page.locator('.oxd-select-text').nth(1);
-    this.searchHiringManagerInput = page.getByRole('textbox', { name: 'Type for hints...' });
-    this.searchStatusDropdown = page.locator('.oxd-select-text').nth(3);
+    this.searchJobTitleDropdown = page.locator('.oxd-input-group', { hasText: 'Job Title' }).locator('.oxd-select-text');
+    this.searchVacancyDropdown = page.locator('.oxd-input-group', { hasText: 'Vacancy' }).locator('.oxd-select-text');
+    this.searchHiringManagerInput = page.locator('.oxd-input-group', { hasText: 'Hiring Manager' }).locator('input');
+    this.searchStatusDropdown = page.locator('.oxd-input-group', { hasText: 'Status' }).locator('.oxd-select-text');
     this.resetButton = page.getByRole('button', { name: 'Reset' });
     this.searchButton = page.getByRole('button', { name: 'Search' });
-    this.vacanciesTable = page.locator('table').first();
-    this.vacancyRow = (vacancyName: string) => page.locator('table').first().getByRole('row', { name: vacancyName });
-    this.deleteButton = (vacancyName: string) => this.vacancyRow(vacancyName).getByRole('button', { name: '' });
+    this.vacanciesTable = page.getByRole('table');
+    this.recruitmentHeading = page.getByRole('heading', { name: 'Recruitment', level: 6 });
+    this.vacanciesHeading = page.getByRole('heading', { name: 'Vacancies', level: 5 });
+    this.editVacancyHeading = page.getByRole('heading', { name: 'Edit Vacancy', level: 6 });
+    this.vacancyRow = (vacancyName: string) => page.getByRole('row', { name: new RegExp(vacancyName) });
+    this.deleteButton = (vacancyName: string) => this.vacancyRow(vacancyName).getByRole('button', { name: '' }).first();
     this.confirmDeleteButton = page.getByRole('button', { name: ' Yes, Delete' });
     this.cancelDeleteButton = page.getByRole('button', { name: 'No, Cancel' });
-    this.recordsFoundText = page.locator('text=/Records Found/');
     this.successToast = page.locator('.oxd-toast').filter({ hasText: /Success/ });
   }
 
   async gotoVacancies(): Promise<void> {
-    // Ensure we're on the dashboard first
     if (!this.page.url().includes('/dashboard')) {
       await this.navigateTo('/web/index.php/dashboard/index');
     }
-    await this.recruitmentMenuLink.waitFor({ state: 'visible', timeout: 15000 });
+
+    await this.recruitmentMenuLink.waitFor({ state: 'visible' });
     await this.recruitmentMenuLink.click();
-    await this.waitForPageReady();
-    // After clicking Recruitment, we land on Candidates page, need to click Vacancies tab
-    await this.vacanciesTabLink.waitFor({ state: 'visible', timeout: 15000 });
+    await this.recruitmentHeading.waitFor({ state: 'visible' });
+    await this.waitForPageLoad();
+
+    await this.vacanciesTabLink.waitFor({ state: 'visible' });
     await this.vacanciesTabLink.click();
-    await this.waitForPageReady();
+    await this.vacanciesHeading.waitFor({ state: 'visible' });
+    await this.waitForPageLoad();
   }
 
   async clickAdd(): Promise<void> {
-    await this.addButton.waitFor({ state: 'visible', timeout: 15000 });
+    await this.addButton.waitFor({ state: 'visible' });
     await this.addButton.click();
-    await this.waitForPageReady();
+    await this.waitForPageLoad();
   }
 
-  async fillVacancyForm(vacancyName: string, jobTitle: string, hiringManager: string, description?: string, numberOfPositions?: string): Promise<void> {
+  async fillVacancyForm(
+    vacancyName: string,
+    jobTitle: string,
+    hiringManager: string,
+    description?: string,
+    numberOfPositions?: string
+  ): Promise<void> {
     await this.vacancyNameInput.fill(vacancyName);
     await this.jobTitleDropdown.click();
-    await this.page.waitForTimeout(500);
-    await this.jobTitleOption(jobTitle).waitFor({ state: 'visible', timeout: 15000 });
+    await this.jobTitleOption(jobTitle).waitFor({ state: 'visible' });
     await this.jobTitleOption(jobTitle).click();
+
     await this.hiringManagerInput.fill(hiringManager);
-    await this.page.waitForTimeout(1000);
-    // Use partial match with first name
-    const firstName = hiringManager.split(' ')[0];
-    const partialOption = this.page.getByRole('option').filter({ hasText: firstName }).first();
-    await partialOption.waitFor({ state: 'visible', timeout: 15000 });
-    await partialOption.click();
+    const hiringManagerOption = this.hiringManagerOption(hiringManager).first();
+    await hiringManagerOption.waitFor({ state: 'visible' });
+    await hiringManagerOption.click();
+
     if (description) {
       await this.descriptionInput.fill(description);
     }
@@ -104,32 +114,38 @@ export class RecruitmentPage extends BasePage {
 
   async saveVacancy(): Promise<void> {
     await this.saveButton.click();
-    await this.waitForPageReady();
+    await this.page.waitForURL(/\/recruitment\/addJobVacancy\/\d+/, { waitUntil: 'commit' });
+    await this.editVacancyHeading.waitFor({ state: 'visible' });
+    await this.waitForPageLoad();
   }
 
   async searchVacancy(vacancyName: string): Promise<void> {
+    await this.resetButton.click();
+    await this.waitForPageLoad();
     await this.searchVacancyDropdown.click();
-    await this.page.getByRole('option', { name: vacancyName }).waitFor({ state: 'visible', timeout: 15000 });
-    await this.page.getByRole('option', { name: vacancyName }).click();
+    const vacancyOption = this.page.getByRole('option', { name: vacancyName, exact: true });
+    await vacancyOption.waitFor({ state: 'visible' });
+    await vacancyOption.click();
     await this.searchButton.click();
-    await this.waitForPageReady();
+    await this.waitForPageLoad();
   }
 
   async verifyVacancyExists(vacancyName: string): Promise<void> {
-    await this.vacancyRow(vacancyName).waitFor({ state: 'visible', timeout: 15000 });
+    await this.vacancyRow(vacancyName).waitFor({ state: 'visible' });
   }
 
   async deleteVacancy(vacancyName: string): Promise<void> {
-    await this.deleteButton(vacancyName).waitFor({ state: 'visible', timeout: 15000 });
+    await this.deleteButton(vacancyName).waitFor({ state: 'visible' });
     await this.deleteButton(vacancyName).click();
-    await this.confirmDeleteButton.waitFor({ state: 'visible', timeout: 15000 });
+    await this.confirmDeleteButton.waitFor({ state: 'visible' });
     await this.confirmDeleteButton.click();
-    // Wait for toast to appear (manual flow shows toast appears but page doesn't reload)
-    await this.page.waitForTimeout(2000);
+    await this.waitForPageLoad();
   }
 
-  async verifyVacancyDeleted(vacancyName: string): Promise<void> {
-    await this.searchVacancy(vacancyName);
-    await this.waitForPageReady();
+  async resetAndSearchAll(): Promise<void> {
+    await this.resetButton.click();
+    await this.waitForPageLoad();
+    await this.searchButton.click();
+    await this.waitForPageLoad();
   }
 }
