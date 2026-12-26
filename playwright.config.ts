@@ -9,8 +9,8 @@ export default defineConfig({
   reporter: [['html', { open: 'never' }]],
   use: {
     baseURL: 'https://opensource-demo.orangehrmlive.com',
-    channel: 'msedge',
-    headless: false,
+    ...(process.env.CI ? {} : { channel: 'msedge' }),
+    headless: !!process.env.CI,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     trace: 'retain-on-failure',
